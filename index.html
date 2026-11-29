@@ -308,6 +308,39 @@ try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark"
     :root:not([data-theme="light"]) #themeToggle .moon { display: none; }
   }
 
+  /* Experimental view: the year as a spiral */
+  #labToggle[aria-pressed="true"] { color: var(--pink-text); }
+  .lab { margin-top: 8px; }
+  .lab-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+  .lab-head h3 { margin-bottom: 0; }
+  .lab-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lab-controls .seg { margin-top: 0; }
+  .lab-controls .seg button { white-space: nowrap; }
+  .lab-controls .listen { min-height: 40px; display: inline-flex; align-items: center; gap: 8px; }
+  .lab-controls .listen svg { width: 12px; height: 12px; fill: currentColor; }
+  .lab-body { display: grid; grid-template-columns: 1fr; gap: 16px 28px; margin-top: 8px; }
+  .lab-spiral { touch-action: none; }
+  .lab-spiral canvas { cursor: crosshair; margin: 0 auto; }
+  .lab-side .label { margin: 4px 0 6px; }
+  .lab-scale { display: flex; align-items: center; gap: 8px; font: 500 11px/16px var(--font-mono); color: var(--ink-muted); margin: 2px 0 14px; }
+  .lab-scale i { flex: 1; height: 8px; border-radius: var(--radius-pill); }
+  .odd { list-style: none; margin: 0; padding: 0; }
+  .odd li {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px;
+    padding: 6px 8px; margin: 0 -8px; border-radius: var(--radius-sm); cursor: default;
+  }
+  .odd li:hover, .odd li:focus-visible, .odd li.on { background: var(--surface-sunken); outline: none; }
+  .odd .d { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; line-height: 18px; }
+  .odd .x { grid-column: 1; font-size: 12px; line-height: 16px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .odd svg { grid-row: 1 / 3; grid-column: 2; width: 84px; height: 28px; overflow: visible; }
+  @media (min-width: 1100px) and (min-height: 600px) {
+    .lab { flex: 1 0 auto; display: flex; flex-direction: column; }
+    .lab-body { flex: 1 1 0; grid-template-columns: minmax(0, 1fr) 250px; min-height: 340px; }
+    .lab-spiral { position: relative; min-height: 300px; margin-top: 0; }
+    .lab-spiral > canvas { position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+    .lab-side { overflow-y: auto; min-height: 0; }
+  }
+
   /* Leaflet in Off Hours clothes: grey map, so the stations carry the colour */
   .leaflet-container { background: var(--surface); font: 13px/1.5 var(--font-sans); }
   .leaflet-tile-pane { filter: var(--tile-filter); opacity: var(--tile-opacity); }
@@ -419,6 +452,9 @@ try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark"
       <button type="button" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+      </button>
+      <button type="button" id="labToggle" aria-pressed="false" aria-label="Experimental view" title="Experimental view: the year as a spiral">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0a4 4 0 0 1-8 0a5 5 0 0 1 10 0"/></svg>
       </button>
       <a href="https://github.com/mlhollestelle/lammap" target="_blank" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -666,6 +702,7 @@ function themeChanged() {
   if (fdState?.dirs) drawFd();
   for (const ev of Object.values(EVENTS)) ev.layer?.eachLayer((l) => l.setStyle(eventStyle(ev, l)));
   FLOW.layer?.eachLayer((l) => l.setStyle(arrowStyle(l.options.pct)));
+  if (LAB.state) drawLab();
 }
 document.getElementById("themeToggle").addEventListener("click", () => {
   const theme = isDark() ? "light" : "dark";
@@ -1361,11 +1398,17 @@ async function selectStation(st) {
   }
 }
 
+// The station on screen, so the experimental view can redraw it when switched.
+let lastDetail = null;
+
 // "all" = both directions, "d1"/"d2" = one direction. Kept when switching station.
 let selectedDir = "all";
 
 function renderDetail(st, report, dirNames) {
   const detail = document.getElementById("detail");
+  lastDetail = { st, report, dirNames };
+  stopLabSound();
+  LAB.state = null;
   const dates = windowDates();
   const hasDirections = report.hasDirections;
   const view = {
@@ -1447,7 +1490,7 @@ function renderDetail(st, report, dirNames) {
     <div class="sub" style="margin-top:6px">${Unit} per day${noDirections ? "" : `, ${escapeHtml(dirLabel)}`}${st.mode === "car" ? ", all vehicle classes" : ""}.
       Based on ${a.nDays} of ${days} days with data.</div>
 
-    <div class="dash">
+    ${LAB.on ? labHtml(st, unit) : `<div class="dash">
     <div class="col">
     <h3>Average hourly distribution</h3>
     <div class="sub">Average ${unit} per hour of day (${COUNTRY.adjective} time)</div>
@@ -1467,7 +1510,7 @@ function renderDetail(st, report, dirNames) {
     <div class="chart" id="dayChart"></div>
     </div>
     ${st.kind === "lam" ? '<div class="col" id="fd"><h3>Fundamental diagram</h3><p class="muted">Loading lane data…</p></div>' : ""}
-    </div>
+    </div>`}
 
     <div class="foot">
       ${{
@@ -1492,7 +1535,8 @@ function renderDetail(st, report, dirNames) {
   });
   wireRange();
   drawCharts({ a, view, dirNames, stacked, weekly, unit });
-  if (st.kind === "lam") showFd(st, dirNames);
+  if (LAB.on) { stopLive(); fdState = null; showLab(st, report[selectedDir], dates, unit); }
+  else if (st.kind === "lam") showFd(st, dirNames);
   else { stopLive(); fdState = null; }
 }
 
@@ -1563,6 +1607,7 @@ function drawCharts(state) {
   }));
 }
 window.addEventListener("resize", () => {
+  if (LAB.state) drawLab();
   if (current) drawCharts(current);
   if (fdState) drawFd();
 });
@@ -1904,6 +1949,452 @@ function niceStep(raw) {
   const p = Math.pow(10, Math.floor(Math.log10(raw)));
   const n = raw / p;
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+
+// ---------- experimental view: the year as a spiral ----------
+// Switched on with the spiral button in the header (kept in localStorage), it replaces a station's charts
+// with every hour of the window wound into a spiral: one turn a day or a week, oldest in the middle, so
+// the same hour of each day (or week) lines up along a spoke and a holiday or an outage breaks the pattern.
+// "Out of the ordinary" colours each hour by how far it is from the median of the same weekday and
+// hour in the window, and lists the days that differ most. "Listen" plays the window back as sound:
+// loudness and pitch follow the counts, so the daily and weekly rhythms become a beat.
+const LAB = { on: false, turn: "week", color: "volume", state: null, hover: -1, pick: -1, sound: null };
+try { LAB.on = localStorage.getItem("experimental") === "1"; } catch (e) { /* off */ }
+const LAB_DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const labToggle = document.getElementById("labToggle");
+labToggle.setAttribute("aria-pressed", String(LAB.on));
+labToggle.addEventListener("click", () => {
+  LAB.on = !LAB.on;
+  labToggle.setAttribute("aria-pressed", String(LAB.on));
+  try { localStorage.setItem("experimental", LAB.on ? "1" : "0"); } catch (e) { /* not saved */ }
+  hideTip();
+  if (lastDetail && document.getElementById("detail").contains(document.querySelector(".tiles"))) {
+    renderDetail(lastDetail.st, lastDetail.report, lastDetail.dirNames);
+  }
+});
+
+function labHtml(st, unit) {
+  const seg = (name, opts, cur) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([k, l]) =>
+    `<button data-lab-${name.toLowerCase()}="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
+  return `
+    <div class="lab">
+      <div class="lab-head">
+        <h3>Every hour, wound into a spiral</h3>
+        <div class="lab-controls">
+          ${seg("Turn", [["day", "Turn a day"], ["week", "Turn a week"]], LAB.turn)}
+          ${seg("Colour", [["volume", "Volume"], ["odd", "Out of the ordinary"]], LAB.color)}
+          <button class="listen" id="labListen" aria-pressed="false">${LAB_PLAY_ICON}Listen</button>
+        </div>
+      </div>
+      <div class="lab-body">
+        <div class="chart lab-spiral" id="spiral"><canvas role="img"></canvas></div>
+        <div class="lab-side" id="labSide"></div>
+      </div>
+    </div>`;
+}
+const LAB_PLAY_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const LAB_STOP_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1"/></svg>';
+
+function median(arr) {
+  if (!arr.length) return NaN;
+  const s = [...arr].sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+// Hours of the window in one array (NaN where a day has no data), with each hour's typical value: the
+// median of the same weekday and hour.
+function prepareLab(daysMap, dates) {
+  const n = dates.length, v = new Float64Array(n * 24).fill(NaN);
+  const dows = dates.map((d) => (d.getUTCDay() + 6) % 7); // Monday 0
+  dates.forEach((d, i) => {
+    const rec = daysMap.get(key(d));
+    if (rec) rec.hours.forEach((x, h) => { v[i * 24 + h] = x; });
+  });
+  const typical = Array.from({ length: 7 }, (_, dw) => Array.from({ length: 24 }, (_, h) => {
+    const xs = [];
+    for (let i = 0; i < n; i++) if (dows[i] === dw && !isNaN(v[i * 24 + h])) xs.push(v[i * 24 + h]);
+    return median(xs);
+  }));
+  const present = [...v].filter((x) => !isNaN(x)).sort((a, b) => a - b);
+  const vmax = Math.max(1, present[Math.floor(present.length * 0.995)] ?? 1);
+  const meanHour = present.reduce((a, b) => a + b, 0) / (present.length || 1);
+  // Small hours with a handful of counts swing wildly in relative terms, so the deviation is damped by
+  // a tenth of the average hour.
+  const soften = Math.max(1, meanHour * 0.1);
+  const dev = new Float64Array(n * 24).fill(NaN);
+  for (let i = 0; i < n * 24; i++) {
+    const e = typical[dows[Math.floor(i / 24)]][i % 24];
+    if (!isNaN(v[i]) && !isNaN(e)) dev[i] = (v[i] - e) / (e + soften);
+  }
+  // The days furthest from their weekday's typical day, by the hours' absolute difference.
+  const samples = (dw) => dows.filter((x, i) => x === dw && daysMap.has(key(dates[i]))).length;
+  const odd = dates.map((d, i) => {
+    const rec = daysMap.get(key(d));
+    if (!rec || samples(dows[i]) < 3) return null;
+    const exp = typical[dows[i]];
+    const expTotal = exp.reduce((a, b) => a + b, 0);
+    const diff = rec.hours.reduce((a, x, h) => a + Math.abs(x - exp[h]), 0);
+    return { i, date: d, hours: rec.hours, exp, score: diff / (expTotal || 1), change: expTotal ? rec.total / expTotal - 1 : 0 };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 6);
+  return { n, v, dev, dows, typical, vmax, odd };
+}
+
+function showLab(st, daysMap, dates, unit) {
+  const data = prepareLab(daysMap, dates);
+  LAB.state = { st, dates, unit, data, base: null, geo: null };
+  LAB.hover = LAB.pick = -1;
+  const detail = document.getElementById("detail");
+  detail.querySelectorAll("[data-lab-turn]").forEach((b) => {
+    b.onclick = () => { LAB.turn = b.dataset.labTurn; labButtons(); LAB.state.base = null; drawLab(); };
+  });
+  detail.querySelectorAll("[data-lab-colour]").forEach((b) => {
+    b.onclick = () => { LAB.color = b.dataset.labColour; labButtons(); LAB.state.base = null; renderLabSide(); drawLab(); };
+  });
+  document.getElementById("labListen").onclick = () => (LAB.sound ? stopLabSound() : playLab());
+  const canvas = document.querySelector("#spiral canvas");
+  canvas.setAttribute("aria-label", `${displayName(st)}: ${unit} per hour over the last ${dates.length} days, as a spiral`);
+  canvas.addEventListener("pointermove", (ev) => {
+    const r = canvas.getBoundingClientRect();
+    const i = labHourAt(ev.clientX - r.left, ev.clientY - r.top);
+    if (i === LAB.hover) return;
+    LAB.hover = i;
+    drawLab();
+  });
+  canvas.addEventListener("pointerleave", () => { LAB.hover = -1; drawLab(); });
+  renderLabSide();
+  drawLab();
+}
+
+function labButtons() {
+  document.querySelectorAll("[data-lab-turn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.labTurn === LAB.turn)));
+  document.querySelectorAll("[data-lab-colour]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.labColour === LAB.color)));
+}
+
+// The colour ramps, from the theme: one hue (pink) from the sunken surface for volume, and blue to
+// pink through a neutral grey for the deviation.
+function hexRgb(h) {
+  const x = h.replace("#", "");
+  const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x;
+  return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16));
+}
+function ramp(stops, steps = 256) {
+  const rgb = stops.map(hexRgb);
+  return Array.from({ length: steps }, (_, k) => {
+    const t = (k / (steps - 1)) * (rgb.length - 1), j = Math.min(Math.floor(t), rgb.length - 2), f = t - j;
+    const c = rgb[j].map((a, q) => Math.round(a + (rgb[j + 1][q] - a) * f));
+    return `rgb(${c.join(",")})`;
+  });
+}
+function labRamps() {
+  const dark = isDark();
+  return {
+    volume: ramp(dark ? [css("--surface-sunken"), "#5a2238", "#c2466f", "#ff94b8", "#ffe0eb"] : [css("--surface-sunken"), "#ffc9dc", "#ff5c93", "#c01e5b", "#5c0a2a"]),
+    odd: ramp(dark ? ["#a9c2ff", "#3b5cb0", "#2a332e", "#b03a66", "#ffadc8"] : ["#173a96", "#7d9be6", "#dfe2da", "#f07aa3", "#a3134b"]),
+  };
+}
+
+// Geometry of the spiral for the current size and turn: hour index i runs along t = (i + offset) / T turns,
+// with its band from radius r0 + t * w outwards.
+function labGeometry(S) {
+  const { data } = LAB.state;
+  const T = LAB.turn === "day" ? 24 : 168;
+  const offset = LAB.turn === "day" ? 0 : data.dows[0] * 24;
+  const turns = Math.ceil((data.n * 24 + offset) / T);
+  const c = S / 2, R = S / 2 - 26, r0 = R * 0.36;
+  const w = (R - r0) / (turns + 1);
+  return { S, T, offset, turns, c, R, r0, w };
+}
+
+function labHourAt(x, y) {
+  const g = LAB.state?.geo;
+  if (!g) return -1;
+  const dx = x - g.c, dy = y - g.c, r = Math.hypot(dx, dy);
+  const a = ((Math.atan2(dy, dx) + Math.PI / 2) / (2 * Math.PI) + 1) % 1;
+  const k = Math.floor((r - g.r0) / g.w - a);
+  if (k < 0) return -1;
+  const i = Math.floor((k + a) * g.T - g.offset);
+  return i >= 0 && i < LAB.state.data.n * 24 ? i : -1;
+}
+
+// The band of hours [i0, i1) as a path along the spiral.
+function labBand(ctx, g, i0, i1, inset = 0) {
+  const t0 = (i0 + g.offset) / g.T, t1 = (i1 + g.offset) / g.T;
+  const steps = Math.max(1, Math.ceil((t1 - t0) * 96));
+  const pt = (t, out) => {
+    const r = g.r0 + t * g.w + (out ? g.w - inset : inset), th = t * 2 * Math.PI - Math.PI / 2;
+    return [g.c + r * Math.cos(th), g.c + r * Math.sin(th)];
+  };
+  ctx.beginPath();
+  for (let s = 0; s <= steps; s++) ctx.lineTo(...pt(t0 + ((t1 - t0) * s) / steps, false));
+  for (let s = steps; s >= 0; s--) ctx.lineTo(...pt(t0 + ((t1 - t0) * s) / steps, true));
+  ctx.closePath();
+}
+
+function labSize(el) {
+  if (fits()) return Math.max(220, Math.min(el.clientWidth, el.clientHeight));
+  return Math.min(Math.max(el.clientWidth, 220), 560);
+}
+
+// The spiral itself is drawn once per size, turn, colour and theme into an offscreen canvas; hover,
+// the picked day and the playhead are drawn over a copy of it.
+function drawLabBase(S, dpr) {
+  const { data } = LAB.state, g = labGeometry(S);
+  const off = document.createElement("canvas");
+  off.width = S * dpr; off.height = S * dpr;
+  const ctx = off.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const ramps = labRamps(), lut = ramps[LAB.color];
+  // Thin rings overlap by a hair, so the spiral reads as a surface rather than a moiré of seams.
+  const gap = g.w > 4 ? 0.6 : -0.15;
+  for (let i = 0; i < data.n * 24; i++) {
+    const x = data.v[i];
+    if (isNaN(x)) continue;
+    const t = LAB.color === "volume"
+      ? Math.sqrt(Math.min(1, x / data.vmax))
+      : isNaN(data.dev[i]) ? 0.5 : 0.5 + Math.max(-1, Math.min(1, data.dev[i])) / 2;
+    ctx.fillStyle = lut[Math.round(t * 255)];
+    labBand(ctx, g, i, i + 1, gap / 2);
+    ctx.fill();
+  }
+  // Spokes at midnight in the week view, so the days can be told apart, and the labels around the edge.
+  ctx.font = `500 10px ${css("--font-mono")}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const label = (frac, text) => {
+    const th = frac * 2 * Math.PI - Math.PI / 2, r = g.R + 14;
+    ctx.fillStyle = css("--ink-muted");
+    ctx.fillText(text, g.c + r * Math.cos(th), g.c + r * Math.sin(th));
+  };
+  const tick = (frac, len) => {
+    const th = frac * 2 * Math.PI - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(g.c + (g.R + 2) * Math.cos(th), g.c + (g.R + 2) * Math.sin(th));
+    ctx.lineTo(g.c + (g.R + 2 + len) * Math.cos(th), g.c + (g.R + 2 + len) * Math.sin(th));
+    ctx.strokeStyle = css("--line-strong");
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  };
+  if (LAB.turn === "week") {
+    ctx.strokeStyle = css("--surface");
+    ctx.lineWidth = 1.5;
+    for (let d = 0; d < 7; d++) {
+      const th = (d / 7) * 2 * Math.PI - Math.PI / 2;
+      ctx.beginPath();
+      ctx.moveTo(g.c + g.r0 * Math.cos(th), g.c + g.r0 * Math.sin(th));
+      ctx.lineTo(g.c + (g.R + 1) * Math.cos(th), g.c + (g.R + 1) * Math.sin(th));
+      ctx.stroke();
+      tick(d / 7, 4);
+      label((d + 0.5) / 7, LAB_DAY_LABELS[d]);
+    }
+  } else {
+    for (let h = 0; h < 24; h++) {
+      tick(h / 24, h % 6 ? 2 : 5);
+      if (h % 6 === 0) label(h / 24, String(h).padStart(2, "0"));
+    }
+  }
+  return { canvas: off, geo: g };
+}
+
+function drawLab() {
+  const s = LAB.state, el = document.getElementById("spiral");
+  if (!s || !el) return;
+  const canvas = el.querySelector("canvas"), dpr = devicePixelRatio || 1;
+  if (!fits()) el.style.height = `${labSize(el)}px`;
+  const S = labSize(el);
+  const sig = `${S}|${dpr}|${LAB.turn}|${LAB.color}|${isDark()}`;
+  if (!s.base || s.base.sig !== sig) s.base = { sig, ...drawLabBase(S, dpr) };
+  s.geo = s.base.geo;
+  const g = s.geo;
+  if (canvas.width !== S * dpr) { canvas.width = S * dpr; canvas.height = S * dpr; }
+  canvas.style.width = canvas.style.height = `${S}px`;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(s.base.canvas, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const outline = (i0, i1, color, width) => {
+    labBand(ctx, g, i0, i1, 0);
+    ctx.strokeStyle = css("--surface");
+    ctx.lineWidth = width + 2;
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  };
+  if (LAB.pick >= 0) outline(LAB.pick * 24, LAB.pick * 24 + 24, css("--ink"), 1.5);
+  const playing = LAB.sound ? Math.floor(LAB.sound.pos) : -1;
+  if (playing >= 0) {
+    // The playhead: a hand from the middle, like a record's tonearm, and a fading trail over the last day.
+    const th = ((playing + LAB.sound.pos % 1 + g.offset) / g.T) * 2 * Math.PI - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(g.c + (g.r0 - 4) * Math.cos(th), g.c + (g.r0 - 4) * Math.sin(th));
+    ctx.lineTo(g.c + (g.R + 6) * Math.cos(th), g.c + (g.R + 6) * Math.sin(th));
+    ctx.strokeStyle = css("--ink");
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    for (let k = 23; k >= 0; k--) {
+      const i = playing - k;
+      if (i < 0) continue;
+      ctx.globalAlpha = 0.5 * (1 - k / 24);
+      labBand(ctx, g, i, i + 1, 0);
+      ctx.fillStyle = css("--ink");
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    outline(playing, playing + 1, css("--ink"), 2);
+  }
+  if (LAB.hover >= 0) outline(LAB.hover, LAB.hover + 1, css("--ink"), 2);
+  labCentre(ctx, g, playing >= 0 ? playing : LAB.hover >= 0 ? LAB.hover : LAB.pick >= 0 ? LAB.pick * 24 + 12 : -1, LAB.hover < 0 && playing < 0 && LAB.pick >= 0);
+}
+
+// The middle of the spiral says what is under the cursor or the playhead.
+function labCentre(ctx, g, i, wholeDay) {
+  const s = LAB.state, d = s.data;
+  const lines = [];
+  if (i < 0) {
+    lines.push([`${s.dates.length} days`, `600 ${Math.round(g.r0 * 0.34)}px ${css("--font-display")}`, css("--ink")]);
+    lines.push([`${fmt.format(d.n * 24)} hours`, `500 11px ${css("--font-mono")}`, css("--ink-muted")]);
+  } else {
+    const day = Math.floor(i / 24), h = i % 24, date = s.dates[day];
+    lines.push([`${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()}.${date.getUTCMonth() + 1}.${String(date.getUTCFullYear()).slice(2)}`, `500 11px ${css("--font-mono")}`, css("--ink-muted")]);
+    if (wholeDay) {
+      const o = d.odd.find((x) => x.i === day);
+      lines.push([fmtInt(o ? o.hours.reduce((a, b) => a + b, 0) : NaN), `600 ${Math.round(g.r0 * 0.3)}px ${css("--font-display")}`, css("--ink")]);
+      lines.push([`${s.unit}`, `500 11px ${css("--font-mono")}`, css("--ink-muted")]);
+    } else {
+      const v = d.v[i];
+      lines.push([`${String(h).padStart(2, "0")}:00`, `500 11px ${css("--font-mono")}`, css("--ink-muted")]);
+      lines.push([isNaN(v) ? "No data" : fmtInt(v), `600 ${Math.round(g.r0 * (isNaN(v) ? 0.18 : 0.3))}px ${css("--font-display")}`, css("--ink")]);
+      if (!isNaN(v)) {
+        const e = d.typical[d.dows[day]][h];
+        const pct = e > 0 ? Math.round((v / e - 1) * 100) : null;
+        lines.push([`${s.unit}/h`, `500 11px ${css("--font-mono")}`, css("--ink-muted")]);
+        if (pct !== null) lines.push([`${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)}% vs usual`, `600 11px ${css("--font-mono")}`, css("--ink-muted")]);
+      }
+    }
+  }
+  const heights = lines.map(([, f]) => parseInt(f.split(" ")[1]) * 1.25);
+  let y = g.c - heights.reduce((a, b) => a + b, 0) / 2;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  lines.forEach(([text, font, color], k) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    // Keep the text inside the hole of the spiral.
+    const maxW = g.r0 * 1.7;
+    let t = text;
+    while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2) + "…";
+    ctx.fillText(t, g.c, y + heights[k] / 2);
+    y += heights[k];
+  });
+}
+
+// The legend for the current colour, and the days most unlike their weekday.
+function renderLabSide() {
+  const s = LAB.state, el = document.getElementById("labSide");
+  if (!s || !el) return;
+  const r = labRamps()[LAB.color];
+  const grad = `linear-gradient(90deg, ${[0, 64, 128, 192, 255].map((k) => r[k]).join(",")})`;
+  const scale = LAB.color === "volume"
+    ? `<div class="label">${escapeHtml(s.unit)} per hour</div><div class="lab-scale"><span>0</span><i style="background:${grad}"></i><span>${compact(s.data.vmax)}+</span></div>`
+    : `<div class="label">Compared with usual</div><div class="lab-scale"><span>Fewer</span><i style="background:${grad}"></i><span>More</span></div>`;
+  const odd = s.data.odd;
+  const spark = (o) => {
+    const max = Math.max(1, ...o.hours, ...o.exp), X = (h) => (h / 23) * 84, Y = (v) => 26 - (v / max) * 24;
+    const path = (arr) => arr.map((v, h) => `${h ? "L" : "M"}${X(h).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+    return `<svg viewBox="0 0 84 28" aria-hidden="true"><path d="${path(o.exp)}" fill="none" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="2 2"/><path d="${path(o.hours)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+  };
+  const list = odd.length
+    ? `<ol class="odd">${odd.map((o) => {
+      const pct = Math.round(o.change * 100);
+      const how = Math.abs(pct) < 5 ? "a usual total, at unusual hours" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}% vs a usual ${WEEKDAYS[o.date.getUTCDay()]}`;
+      return `<li tabindex="0" data-odd="${o.i}"><span class="d">${WEEKDAYS[o.date.getUTCDay()]} ${fmtDate(o.date)}</span><span class="x">${how}</span>${spark(o)}</li>`;
+    }).join("")}</ol>`
+    : '<p class="sub">Needs at least three of each weekday with data to say what is usual.</p>';
+  el.innerHTML = `${scale}<div class="label">Most unusual days</div>${list}
+    ${odd.length ? '<div class="sub" style="margin-top:6px">Solid: the day. Dashed: the median of its weekday.</div>' : ""}
+    <div class="sub" style="margin-top:12px">Oldest hour in the middle, newest on the outside, clockwise from midnight at the top; gaps are hours without data.
+      “Out of the ordinary” compares each hour with the median of the same weekday and hour in the window. Hover a day in the list to find it in the spiral.</div>`;
+  el.querySelectorAll("[data-odd]").forEach((li) => {
+    const on = () => { LAB.pick = Number(li.dataset.odd); li.classList.add("on"); drawLab(); };
+    const off = () => { LAB.pick = -1; li.classList.remove("on"); drawLab(); };
+    li.addEventListener("pointerenter", on);
+    li.addEventListener("pointerleave", off);
+    li.addEventListener("focus", on);
+    li.addEventListener("blur", off);
+  });
+}
+
+// ---------- listening ----------
+// Two oscillators through a low-pass filter. Each hour sets the loudness, the filter and a note on a
+// pentatonic scale from its count; an hour without data is silent. The window plays in about 15 seconds
+// (30 days) or 45 (a year), so a day becomes a quick figure and the week a beat.
+const LAB_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
+function playLab() {
+  const s = LAB.state;
+  if (!s) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ac = new AC();
+  const total = s.data.n * 24, rate = Math.max(48, total / 45);
+  const out = ac.createGain();
+  out.gain.value = 0;
+  const filter = ac.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.Q.value = 4;
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+  o1.type = "triangle";
+  o2.type = "sine";
+  g2.gain.value = 0.35;
+  o1.connect(filter);
+  o2.connect(g2).connect(filter);
+  filter.connect(out).connect(ac.destination);
+  o1.start();
+  o2.start();
+  const t0 = performance.now();
+  LAB.sound = { ac, pos: 0, raf: 0 };
+  const btn = document.getElementById("labListen");
+  btn.setAttribute("aria-pressed", "true");
+  btn.innerHTML = `${LAB_STOP_ICON}Stop`;
+  let lastHour = -1;
+  const step = (now) => {
+    if (!LAB.sound || LAB.sound.ac !== ac) return;
+    const pos = ((now - t0) / 1000) * rate;
+    if (pos >= total) return stopLabSound();
+    LAB.sound.pos = pos;
+    const i = Math.floor(pos);
+    if (i !== lastHour) {
+      lastHour = i;
+      const v = s.data.v[i], at = ac.currentTime;
+      if (isNaN(v)) {
+        out.gain.setTargetAtTime(0, at, 0.01);
+      } else {
+        const level = Math.sqrt(Math.min(1, v / s.data.vmax));
+        const note = LAB_SCALE[Math.round(level * (LAB_SCALE.length - 1))];
+        const f = 110 * 2 ** (note / 12);
+        o1.frequency.setTargetAtTime(f, at, 0.004);
+        o2.frequency.setTargetAtTime(f * 2, at, 0.004);
+        filter.frequency.setTargetAtTime(160 + level ** 1.5 * 3200, at, 0.01);
+        out.gain.setTargetAtTime(0.03 + level * 0.2, at, 0.008);
+      }
+    }
+    drawLab();
+    LAB.sound.raf = requestAnimationFrame(step);
+  };
+  LAB.sound.raf = requestAnimationFrame(step);
+}
+
+function stopLabSound() {
+  const snd = LAB.sound;
+  if (!snd) return;
+  LAB.sound = null;
+  cancelAnimationFrame(snd.raf);
+  snd.ac.close();
+  const btn = document.getElementById("labListen");
+  if (btn) { btn.setAttribute("aria-pressed", "false"); btn.innerHTML = `${LAB_PLAY_ICON}Listen`; }
+  drawLab();
 }
 
 const tip = document.getElementById("tip");
