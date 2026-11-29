@@ -320,7 +320,7 @@ try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark"
   .lab-controls .listen svg { width: 12px; height: 12px; fill: currentColor; }
   .lab-body { display: grid; grid-template-columns: 1fr; gap: 16px 28px; margin-top: 8px; }
   .lab-spiral { touch-action: none; }
-  .lab-spiral canvas { cursor: crosshair; margin: 0 auto; }
+  .lab-spiral canvas { margin: 0 auto; }
   .lab-spiral { position: relative; }
   .lab-spiral .gl { cursor: grab; }
   .lab-spiral .gl:active { cursor: grabbing; }
@@ -344,7 +344,7 @@ try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark"
     border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); font-weight: 500;
   }
   .near button:hover:not(:disabled) { transform: none; box-shadow: none; border-color: var(--ink); }
-  .near canvas { width: 60px; height: 60px; }
+  .near canvas { width: 66px; height: 48px; border-radius: 3px; }
   .near .nm { font-size: 11px; line-height: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .near .mt { font: 500 10px/13px var(--font-mono); color: var(--ink-muted); white-space: nowrap; }
   .odd li {
@@ -475,8 +475,8 @@ try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark"
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
       </button>
-      <button type="button" id="labToggle" aria-pressed="false" aria-label="Experimental view" title="Experimental view: the year as a spiral">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0a4 4 0 0 1-8 0a5 5 0 0 1 10 0"/></svg>
+      <button type="button" id="labToggle" aria-pressed="false" aria-label="Experimental view" title="Experimental view: every hour as a landscape">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l5.5-8 4 5 3.5-6 7 9z"/></svg>
       </button>
       <a href="https://github.com/mlhollestelle/lammap" target="_blank" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -1974,17 +1974,16 @@ function niceStep(raw) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-// ---------- experimental view: the year as a spiral ----------
-// Switched on with the spiral button in the header (kept in localStorage), it replaces a station's charts
-// with every hour of the window in one picture, as a flat spiral, a 3D tower or a 3D landscape: one turn
-// (or row) a day or a week, so the same hour of each day (or week) lines up and a holiday or an outage
-// breaks the pattern. Beside it: the station's rhythm (its peaks and, with two directions, its tidal
+// ---------- experimental view: the year as a landscape ----------
+// Switched on with the landscape button in the header (kept in localStorage), it replaces a station's
+// charts with every hour of the window in one 3D landscape: one row a day or a week, oldest at the back,
+// each hour raised by its count, so the same hour of each day (or week) lines up, the peaks form
+// mountain ranges and a holiday or an outage a valley. Beside it: the station's rhythm (its peaks and, with two directions, its tidal
 // split), the days most unlike their weekday, named when they are public holidays, and the nearest
 // counters of the same kind with how alike their weeks are. "Listen" plays the window back as sound.
-const LAB = { on: false, dim: "flat", turn: "week", color: "volume", state: null, hover: -1, pick: -1, sound: null };
+const LAB = { on: false, turn: "week", color: "volume", state: null, hover: -1, pick: -1, sound: null };
 try { LAB.on = localStorage.getItem("experimental") === "1"; } catch (e) { /* off */ }
 const LAB_DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const LAB_VIEWS = [["flat", "Spiral"], ["tower", "Tower"], ["land", "Landscape"]];
 const labToggle = document.getElementById("labToggle");
 labToggle.setAttribute("aria-pressed", String(LAB.on));
 labToggle.addEventListener("click", () => {
@@ -2003,9 +2002,8 @@ function labHtml(st, unit) {
   return `
     <div class="lab">
       <div class="lab-head">
-        <h3>Every hour in one picture</h3>
+        <h3>Every hour as a landscape</h3>
         <div class="lab-controls">
-          ${seg("View", LAB_VIEWS, LAB.dim)}
           ${seg("Turn", [["day", "Day"], ["week", "Week"]], LAB.turn)}
           ${seg("Colour", [["volume", "Volume"], ["odd", "Unusual"]], LAB.color)}
           <button class="listen" id="labListen" aria-pressed="false">${LAB_PLAY_ICON}Listen</button>
@@ -2142,17 +2140,14 @@ function correlation(a, b) {
 }
 
 function showLab(st, report, dates, unit, dirNames) {
-  LAB.state = { st, report, dates, unit, dirNames, data: prepareLab(report, dates, new Map()), base: null, geo: null, near: [] };
+  LAB.state = { st, report, dates, unit, dirNames, data: prepareLab(report, dates, new Map()), near: [] };
   LAB.hover = LAB.pick = -1;
   const detail = document.getElementById("detail");
   detail.querySelectorAll("[data-lab-turn]").forEach((b) => {
-    b.onclick = () => { LAB.turn = b.dataset.labTurn; labButtons(); LAB.state.base = null; drawLab(); };
+    b.onclick = () => { LAB.turn = b.dataset.labTurn; labButtons(); drawLab(); };
   });
   detail.querySelectorAll("[data-lab-colour]").forEach((b) => {
-    b.onclick = () => { LAB.color = b.dataset.labColour; labButtons(); LAB.state.base = null; renderLabSide(); drawLab(); };
-  });
-  detail.querySelectorAll("[data-lab-view]").forEach((b) => {
-    b.onclick = () => { LAB.dim = b.dataset.labView; labButtons(); labMount(); };
+    b.onclick = () => { LAB.color = b.dataset.labColour; labButtons(); renderLabSide(); drawLab(); };
   });
   document.getElementById("labListen").onclick = () => (LAB.sound ? stopLabSound() : playLab());
   renderLabSide();
@@ -2163,45 +2158,27 @@ function showLab(st, report, dates, unit, dirNames) {
   fetchHolidays(st, dates).then((hol) => {
     if (LAB.state !== state || !hol.size) return;
     state.data = prepareLab(report, dates, hol);
-    state.base = null;
     if (GL.mesh) GL.mesh.sig = "";
     renderLabSide();
     drawLab();
   });
 }
 
-// Puts the flat spiral's canvas, or the 3D view's, into the chart.
+// Puts the landscape's canvases into the chart.
 function labMount() {
   const s = LAB.state, el = document.getElementById("spiral");
   if (!s || !el) return;
   stopGl();
   hideTip();
   LAB.hover = -1;
-  const label = `${displayName(s.st)}: ${s.unit} per hour over the last ${s.dates.length} days, as a ${LAB_VIEWS.find((v) => v[0] === LAB.dim)[1].toLowerCase()}`;
-  if (LAB.dim !== "flat") {
-    el.innerHTML = '<canvas class="gl" role="img"></canvas><canvas class="ov" aria-hidden="true"></canvas><p class="gl-hint">Drag to turn, scroll to zoom</p>';
-    el.querySelector(".gl").setAttribute("aria-label", label);
-    mountGl(el);
-    return;
-  }
-  el.innerHTML = '<canvas role="img"></canvas>';
-  const canvas = el.querySelector("canvas");
-  canvas.setAttribute("aria-label", label);
-  canvas.addEventListener("pointermove", (ev) => {
-    const r = canvas.getBoundingClientRect();
-    const i = labHourAt(ev.clientX - r.left, ev.clientY - r.top);
-    if (i === LAB.hover) return;
-    LAB.hover = i;
-    drawLab();
-  });
-  canvas.addEventListener("pointerleave", () => { LAB.hover = -1; drawLab(); });
-  drawLab();
+  el.innerHTML = '<canvas class="gl" role="img"></canvas><canvas class="ov" aria-hidden="true"></canvas><p class="gl-hint">Drag to turn, scroll to zoom</p>';
+  el.querySelector(".gl").setAttribute("aria-label", `${displayName(s.st)}: ${s.unit} per hour over the last ${s.dates.length} days, as a landscape`);
+  mountGl(el);
 }
 
 function labButtons() {
   document.querySelectorAll("[data-lab-turn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.labTurn === LAB.turn)));
   document.querySelectorAll("[data-lab-colour]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.labColour === LAB.color)));
-  document.querySelectorAll("[data-lab-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.labView === LAB.dim)));
 }
 
 // The colour ramps, from the theme: one hue (pink) from the sunken surface for volume, and blue to
@@ -2232,45 +2209,12 @@ function labTone(d, i) {
   return isNaN(d.dev[i]) ? 0.5 : 0.5 + Math.max(-1, Math.min(1, d.dev[i])) / 2;
 }
 
-// Geometry of the flat spiral for the current size and turn: hour index i runs along t = (i + offset) / T
-// turns, with its band from radius r0 + t * w outwards.
-function labGeometry(S, data = LAB.state.data, turn = LAB.turn) {
+// The rows of the landscape: hour index i sits at t = i + offset, in row floor(t / T) and column t % T,
+// with weeks starting on Monday.
+function labGrid(data = LAB.state.data, turn = LAB.turn) {
   const T = turn === "day" ? 24 : 168;
   const offset = turn === "day" ? 0 : data.dows[0] * 24;
-  const turns = Math.ceil((data.n * 24 + offset) / T);
-  const c = S / 2, R = S / 2 - 26, r0 = R * 0.36;
-  const w = (R - r0) / (turns + 1);
-  return { S, T, offset, turns, c, R, r0, w };
-}
-
-function labHourAt(x, y) {
-  const g = LAB.state?.geo;
-  if (!g) return -1;
-  const dx = x - g.c, dy = y - g.c, r = Math.hypot(dx, dy);
-  const a = ((Math.atan2(dy, dx) + Math.PI / 2) / (2 * Math.PI) + 1) % 1;
-  const k = Math.floor((r - g.r0) / g.w - a);
-  if (k < 0) return -1;
-  const i = Math.floor((k + a) * g.T - g.offset);
-  return i >= 0 && i < LAB.state.data.n * 24 ? i : -1;
-}
-
-// The band of hours [i0, i1) as a path along the spiral.
-function labBand(ctx, g, i0, i1, inset = 0) {
-  const t0 = (i0 + g.offset) / g.T, t1 = (i1 + g.offset) / g.T;
-  const steps = Math.max(1, Math.ceil((t1 - t0) * 96));
-  const pt = (t, out) => {
-    const r = g.r0 + t * g.w + (out ? g.w - inset : inset), th = t * 2 * Math.PI - Math.PI / 2;
-    return [g.c + r * Math.cos(th), g.c + r * Math.sin(th)];
-  };
-  ctx.beginPath();
-  for (let s = 0; s <= steps; s++) ctx.lineTo(...pt(t0 + ((t1 - t0) * s) / steps, false));
-  for (let s = steps; s >= 0; s--) ctx.lineTo(...pt(t0 + ((t1 - t0) * s) / steps, true));
-  ctx.closePath();
-}
-// The middle of hour i's band.
-function labPoint(g, i) {
-  const t = (i + 0.5 + g.offset) / g.T, r = g.r0 + t * g.w + g.w / 2, th = t * 2 * Math.PI - Math.PI / 2;
-  return [g.c + r * Math.cos(th), g.c + r * Math.sin(th)];
+  return { T, offset, rows: Math.ceil((data.n * 24 + offset) / T) };
 }
 
 // A numbered pin for an unusual day, matching its place in the list.
@@ -2295,121 +2239,7 @@ function labSize(el) {
   return Math.min(Math.max(el.clientWidth, 220), 560);
 }
 
-// The spiral itself is drawn once per size, turn, colour and theme into an offscreen canvas; hover,
-// the pins and the playhead are drawn over a copy of it.
-function drawLabBase(S, dpr) {
-  const { data } = LAB.state, g = labGeometry(S);
-  const off = document.createElement("canvas");
-  off.width = S * dpr; off.height = S * dpr;
-  const ctx = off.getContext("2d");
-  ctx.scale(dpr, dpr);
-  const lut = labRamps()[LAB.color];
-  // Thin rings overlap by a hair, so the spiral reads as a surface rather than a moiré of seams.
-  const gap = g.w > 4 ? 0.6 : -0.15;
-  for (let i = 0; i < data.n * 24; i++) {
-    if (isNaN(data.v[i])) continue;
-    ctx.fillStyle = lut[Math.round(labTone(data, i) * 255)];
-    labBand(ctx, g, i, i + 1, gap / 2);
-    ctx.fill();
-  }
-  // Spokes at midnight in the week view, so the days can be told apart, and the labels around the edge.
-  ctx.font = `500 10px ${css("--font-mono")}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const label = (frac, text) => {
-    const th = frac * 2 * Math.PI - Math.PI / 2, r = g.R + 14;
-    ctx.fillStyle = css("--ink-muted");
-    ctx.fillText(text, g.c + r * Math.cos(th), g.c + r * Math.sin(th));
-  };
-  const tick = (frac, len) => {
-    const th = frac * 2 * Math.PI - Math.PI / 2;
-    ctx.beginPath();
-    ctx.moveTo(g.c + (g.R + 2) * Math.cos(th), g.c + (g.R + 2) * Math.sin(th));
-    ctx.lineTo(g.c + (g.R + 2 + len) * Math.cos(th), g.c + (g.R + 2 + len) * Math.sin(th));
-    ctx.strokeStyle = css("--line-strong");
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  };
-  if (LAB.turn === "week") {
-    ctx.strokeStyle = css("--surface");
-    ctx.lineWidth = 1.5;
-    for (let d = 0; d < 7; d++) {
-      const th = (d / 7) * 2 * Math.PI - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(g.c + g.r0 * Math.cos(th), g.c + g.r0 * Math.sin(th));
-      ctx.lineTo(g.c + (g.R + 1) * Math.cos(th), g.c + (g.R + 1) * Math.sin(th));
-      ctx.stroke();
-      tick(d / 7, 4);
-      label((d + 0.5) / 7, LAB_DAY_LABELS[d]);
-    }
-  } else {
-    for (let h = 0; h < 24; h++) {
-      tick(h / 24, h % 6 ? 2 : 5);
-      if (h % 6 === 0) label(h / 24, hh(h));
-    }
-  }
-  return { canvas: off, geo: g };
-}
-
-function drawLab() {
-  const s = LAB.state, el = document.getElementById("spiral");
-  if (!s || !el) return;
-  if (LAB.dim !== "flat") return glRequest();
-  const canvas = el.querySelector("canvas"), dpr = devicePixelRatio || 1;
-  if (!canvas) return;
-  if (!fits()) el.style.height = `${labSize(el)}px`;
-  const S = labSize(el);
-  const sig = `${S}|${dpr}|${LAB.turn}|${LAB.color}|${isDark()}`;
-  if (!s.base || s.base.sig !== sig) s.base = { sig, ...drawLabBase(S, dpr) };
-  s.geo = s.base.geo;
-  const g = s.geo;
-  if (canvas.width !== S * dpr) { canvas.width = S * dpr; canvas.height = S * dpr; }
-  canvas.style.width = canvas.style.height = `${S}px`;
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(s.base.canvas, 0, 0);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const outline = (i0, i1, color, width) => {
-    labBand(ctx, g, i0, i1, 0);
-    ctx.strokeStyle = css("--surface");
-    ctx.lineWidth = width + 2;
-    ctx.stroke();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  };
-  if (LAB.pick >= 0) outline(LAB.pick * 24, LAB.pick * 24 + 24, css("--ink"), 1.5);
-  const playing = LAB.sound ? Math.floor(LAB.sound.pos) : -1;
-  if (playing >= 0) {
-    // The playhead: a hand from the middle, like a record's tonearm, and a fading trail over the last day.
-    const th = ((playing + LAB.sound.pos % 1 + g.offset) / g.T) * 2 * Math.PI - Math.PI / 2;
-    ctx.beginPath();
-    ctx.moveTo(g.c + (g.r0 - 4) * Math.cos(th), g.c + (g.r0 - 4) * Math.sin(th));
-    ctx.lineTo(g.c + (g.R + 6) * Math.cos(th), g.c + (g.R + 6) * Math.sin(th));
-    ctx.strokeStyle = css("--ink");
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    for (let k = 23; k >= 0; k--) {
-      const i = playing - k;
-      if (i < 0) continue;
-      ctx.globalAlpha = 0.5 * (1 - k / 24);
-      labBand(ctx, g, i, i + 1, 0);
-      ctx.fillStyle = css("--ink");
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    outline(playing, playing + 1, css("--ink"), 2);
-  }
-  if (LAB.hover >= 0) outline(LAB.hover, LAB.hover + 1, css("--ink"), 2);
-  if (playing < 0) {
-    // Pins, the last first so number 1 sits on top.
-    s.data.odd.map((o, k) => [o, k]).reverse().forEach(([o, k]) => labPin(ctx, ...labPoint(g, o.i * 24 + o.peak), k + 1, LAB.pick === o.i));
-  }
-  labCentre(ctx, g, playing >= 0 ? playing : LAB.hover >= 0 ? LAB.hover : LAB.pick >= 0 ? LAB.pick * 24 + 12 : -1, LAB.hover < 0 && playing < 0 && LAB.pick >= 0);
-}
+function drawLab() { glRequest(); }
 
 // "+12% vs usual"
 function labVsUsual(d, i) {
@@ -2422,48 +2252,6 @@ function labVsUsual(d, i) {
 function labDayChange(o) {
   const pct = Math.round(o.change * 100);
   return Math.abs(pct) < 5 ? "a usual total, at unusual hours" : `${pct > 0 ? "+" : "−"}${Math.abs(pct)}% vs a usual ${WEEKDAYS[o.date.getUTCDay()]}`;
-}
-
-// The middle of the spiral says what is under the cursor or the playhead.
-function labCentre(ctx, g, i, wholeDay) {
-  const s = LAB.state, d = s.data;
-  const mono = (w = 500) => `${w} 11px ${css("--font-mono")}`, big = (f) => `600 ${Math.round(g.r0 * f)}px ${css("--font-display")}`;
-  const lines = [];
-  if (i < 0) {
-    lines.push([`${s.dates.length} days`, big(0.34), css("--ink")]);
-    lines.push([`${fmt.format(d.n * 24)} hours`, mono(), css("--ink-muted")]);
-  } else {
-    const day = Math.floor(i / 24), h = i % 24, date = s.dates[day];
-    lines.push([`${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()}.${date.getUTCMonth() + 1}.${String(date.getUTCFullYear()).slice(2)}`, mono(), css("--ink-muted")]);
-    if (d.hol[day]) lines.push([d.hol[day], mono(600), css("--ink")]);
-    if (wholeDay) {
-      const o = d.odd.find((x) => x.i === day);
-      lines.push([fmtInt(o ? o.hours.reduce((a, b) => a + b, 0) : NaN), big(0.3), css("--ink")]);
-      lines.push([`${s.unit}`, mono(), css("--ink-muted")]);
-    } else {
-      const v = d.v[i];
-      lines.push([`${hh(h)}:00`, mono(), css("--ink-muted")]);
-      lines.push([isNaN(v) ? "No data" : fmtInt(v), big(isNaN(v) ? 0.18 : 0.3), css("--ink")]);
-      if (!isNaN(v)) {
-        lines.push([`${s.unit}/h`, mono(), css("--ink-muted")]);
-        if (labVsUsual(d, i)) lines.push([labVsUsual(d, i), mono(600), css("--ink-muted")]);
-      }
-    }
-  }
-  const heights = lines.map(([, f]) => parseInt(f.split(" ")[1]) * 1.25);
-  let y = g.c - heights.reduce((a, b) => a + b, 0) / 2;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  lines.forEach(([text, font, color], k) => {
-    ctx.font = font;
-    ctx.fillStyle = color;
-    // Keep the text inside the hole of the spiral.
-    const maxW = g.r0 * 1.7;
-    let t = text;
-    while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2) + "…";
-    ctx.fillText(t, g.c, y + heights[k] / 2);
-    y += heights[k];
-  });
 }
 
 // ---------- beside the picture ----------
@@ -2504,9 +2292,9 @@ function renderLabSide() {
     : '<p class="sub">Needs at least three of each weekday with data to say what is usual.</p>';
   const stereo = d.share ? `<div class="sub">Listen plays in stereo: ${names[0]} on the left, ${names[1]} on the right.</div>` : "";
   el.innerHTML = `${scale}${rhythm}${stereo}<div class="label" style="margin-top:14px">Most unusual days</div>${list}
-    <div class="label" style="margin-top:16px">Nearby ${escapeHtml(MODES[s.st.mode].noun)}s</div><div class="sub">r: correlation of their average week with this one's, hour by hour</div><div class="near" id="labNear"></div>
-    <div class="sub" style="margin-top:12px">${LAB.dim === "land" ? "Oldest row at the back, newest at the front." : "Oldest in the middle, newest on the outside, clockwise from midnight at the top."}
-      Gaps are hours without data. Unusual compares each hour with the median of the same weekday and hour in the window.</div>`;
+    <div class="label" style="margin-top:16px">Nearby ${escapeHtml(MODES[s.st.mode].noun)}s</div><div class="sub">Each seen from above, a row a week. r: how their average week correlates with this one's, hour by hour</div><div class="near" id="labNear"></div>
+    <div class="sub" style="margin-top:12px">One row a ${LAB.turn}, oldest at the back, newest at the front; each hour's height is its count.
+      Flat grey stretches are hours without data. Unusual compares each hour with the median of the same weekday and hour in the window.</div>`;
   el.querySelectorAll("[data-odd]").forEach((li) => {
     const on = () => { LAB.pick = Number(li.dataset.odd); li.classList.add("on"); drawLab(); };
     const off = () => { LAB.pick = -1; li.classList.remove("on"); drawLab(); };
@@ -2561,34 +2349,29 @@ function renderNear() {
     b.onpointerleave = () => n.st.marker?.setStyle(markerStyle(n.st, n.st.marker === selectedMarker));
   });
 }
-// A week spiral in a thumbnail.
+// The landscape seen from above in a thumbnail: one row a week, Monday to Sunday.
 function drawMini(canvas, daysMap, dates) {
-  const S = 60, dpr = devicePixelRatio || 1;
-  canvas.width = canvas.height = S * dpr;
-  canvas.style.width = canvas.style.height = `${S}px`;
+  const W = 66, H = 48, dpr = devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
   const n = dates.length, v = new Float64Array(n * 24).fill(NaN);
   dates.forEach((d, i) => { const rec = daysMap.get(key(d)); if (rec) rec.hours.forEach((x, h) => { v[i * 24 + h] = x; }); });
   const sorted = [...v].filter((x) => !isNaN(x)).sort((a, b) => a - b);
   if (!sorted.length) return;
   const vmax = Math.max(1, sorted[Math.floor(sorted.length * 0.995)]);
-  const offset = ((dates[0].getUTCDay() + 6) % 7) * 24, T = 168, turns = Math.ceil((n * 24 + offset) / T);
-  const r0 = S * 0.12, g = { T, offset, c: S / 2, r0, w: (S / 2 - 1 - r0) / (turns + 1) };
-  const ctx = canvas.getContext("2d"), lut = labRamps().volume;
+  const offset = ((dates[0].getUTCDay() + 6) % 7) * 24, rows = Math.ceil((n * 24 + offset) / 168);
+  const ctx = canvas.getContext("2d"), lut = labRamps().volume, cw = W / 168, rh = H / rows;
   ctx.scale(dpr, dpr);
   for (let i = 0; i < n * 24; i++) {
     if (isNaN(v[i])) continue;
+    const t = i + offset;
     ctx.fillStyle = lut[Math.round(Math.sqrt(Math.min(1, v[i] / vmax)) * 255)];
-    labBand(ctx, g, i, i + 1, -0.15);
-    ctx.fill();
+    ctx.fillRect((t % 168) * cw, Math.floor(t / 168) * rh, cw + 0.4, rh + 0.4);
   }
 }
 
-// ---------- 3D: the tower and the landscape ----------
-// Tower: the spiral pulled upwards, time climbing a helix from the bottom, each hour pushing the surface
-// outwards by its count, so the rush hours become ridges running up it and a holiday or an outage a
-// dent. Landscape: one row a day or a week, oldest at the back, each hour raised by its count, so the
-// peaks form mountain ranges and the holidays valleys. Both keep the spiral's colours. Plain WebGL, no
-// library: one shader draws the shaded surface, and draws each hour in its own colour into an offscreen
+// ---------- the landscape, in 3D ----------
+// Plain WebGL, no library: one shader draws the shaded surface, and draws each hour in its own colour into an offscreen
 // buffer to find the hour under the cursor.
 const GL = { gl: null, raf: 0, cam: null, mesh: null, prog: null, pick: null, auto: true, drag: null, last: 0 };
 const GL_VS = `
@@ -2617,7 +2400,7 @@ void main() {
   if (abs(id - uHover) < 0.5) c = mix(c, uInk, 0.75);
   gl_FragColor = vec4(c, 1.0);
 }`;
-const GL_CAMERAS = { tower: { yaw: 0.5, pitch: 0.55, dist: 6.4 }, land: { yaw: 0.38, pitch: 0.8, dist: 6.9 } };
+const GL_CAMERA = { yaw: 0.38, pitch: 0.8, dist: 6.9 };
 
 function mat4Mul(a, b) {
   const o = new Float32Array(16);
@@ -2653,17 +2436,17 @@ function mountGl(el) {
   const canvas = el.querySelector(".gl");
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) {
-    el.innerHTML = '<p class="muted">This browser has no WebGL, so the 3D views cannot be drawn.</p>';
+    el.innerHTML = '<p class="muted">This browser has no WebGL, so the landscape cannot be drawn.</p>';
     return;
   }
   const prog = gl.createProgram();
   gl.attachShader(prog, glShader(gl, gl.VERTEX_SHADER, GL_VS));
   gl.attachShader(prog, glShader(gl, gl.FRAGMENT_SHADER, GL_FS));
   gl.linkProgram(prog);
-  const c = GL_CAMERAS[LAB.dim];
+  const c = GL_CAMERA;
   Object.assign(GL, {
     gl, prog, canvas, ov: el.querySelector(".ov"), mesh: null, pick: null, auto: !reducedMotion.matches, drag: null, last: 0,
-    cam: { ...c, yaw0: c.yaw, ty: 0, tyGoal: 0 },
+    cam: { ...c, yaw0: c.yaw },
   });
   canvas.addEventListener("pointerdown", (ev) => {
     GL.drag = { x: ev.clientX, y: ev.clientY };
@@ -2705,33 +2488,16 @@ function stopGl() {
   GL.mesh = null;
 }
 
-// The shape: where corner (row k, hour j of the turn) goes for a value v (0 to 1), and which way is out.
-function glShape(K, T) {
-  if (LAB.dim === "tower") {
-    const H = Math.min(2.1, 0.4 * (K + 1)), pitch = H / (K + 1), RB = 0.55, AMP = 0.5;
-    return {
-      H, pitch, RB, AMP, follow: true,
-      pos: (k, j, v) => {
-        const r = RB + AMP * v, th = (j / T) * 2 * Math.PI;
-        return [r * Math.sin(th), (k + j / T) * pitch - H / 2, -r * Math.cos(th)];
-      },
-      out: (p) => [p[0], 0, p[2]],
-    };
-  }
-  const W = 2.9, D = 2.5, AMP = 0.8, BASE = -0.4;
-  return {
-    W, D, AMP, BASE, follow: false,
-    pos: (k, j, v) => [(j / T - 0.5) * W, BASE + AMP * v, -D / 2 + (k / K) * D],
-    out: () => [0, 1, 0],
-  };
-}
+// Where corner (row k, hour j of the row) goes for a value v (0 to 1): rows from the back (oldest) to
+// the front, hours from left to right, height by count.
+const LAND = { W: 2.9, D: 2.5, AMP: 0.8, BASE: -0.4 };
+function landPos(k, j, v, K, T) { return [(j / T - 0.5) * LAND.W, LAND.BASE + LAND.AMP * v, -LAND.D / 2 + (k / K) * LAND.D]; }
 
 // The surface: a quad per hour, its corners raised by the mean of the hours around them, so the surface
 // is smooth while each hour keeps its own colour (and id, for picking).
 function glBuild() {
-  const s = LAB.state, d = s.data, g = labGeometry(400);
-  const T = g.T, off = g.offset, K = g.turns, N = d.n * 24;
-  const shape = glShape(K, T);
+  const s = LAB.state, d = s.data, g = labGrid();
+  const T = g.T, off = g.offset, K = g.rows, N = d.n * 24;
   const val = (i) => (i >= 0 && i < N ? d.v[i] : NaN);
   const cv = (k, j) => {
     let sum = 0, n = 0;
@@ -2741,13 +2507,12 @@ function glBuild() {
     }
     return n ? sum / n : 0;
   };
-  const corner = (k, j) => shape.pos(k, j, cv(k, j));
+  const corner = (k, j) => landPos(k, j, cv(k, j), K, T);
   const normal = (k, j) => {
     const a = corner(k, j + 1), b = corner(k, j - 1), c = corner(k + 1, j), e = corner(k - 1, j);
     const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - e[0], c[1] - e[1], c[2] - e[2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const o = shape.out(corner(k, j));
-    if (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0) n = n.map((x) => -x);
+    if (n[1] < 0) n = n.map((x) => -x);
     const l = Math.hypot(...n) || 1;
     return n.map((x) => x / l);
   };
@@ -2772,40 +2537,29 @@ function glBuild() {
     gl.bufferData(type, data, gl.STATIC_DRAW);
     return b;
   };
-  // Labels: the weekdays or hours around the top of the tower or along the front of the landscape, and
-  // the first of each month up the tower's midnight line or down the landscape's left edge.
+  // Labels: the weekdays or hours along the front, and the first of each month down the left edge.
   const ticks = LAB.turn === "week" ? LAB_DAY_LABELS.map((l, dd) => [l, (dd + 0.5) / 7]) : [0, 6, 12, 18].map((h) => [hh(h), h / 24]);
-  const labels = [];
-  const tower = LAB.dim === "tower";
-  for (const [text, f] of ticks) {
-    const p = tower
-      ? (() => { const r = shape.RB + shape.AMP + 0.24, y = shape.H / 2 + 0.16; return [r * Math.sin(f * 2 * Math.PI), y, -r * Math.cos(f * 2 * Math.PI)]; })()
-      : [(f - 0.5) * shape.W, shape.BASE, shape.D / 2 + 0.2];
-    labels.push({ text, p, strong: true });
-  }
+  const labels = ticks.map(([text, f]) => ({ text, p: [(f - 0.5) * LAND.W, LAND.BASE, LAND.D / 2 + 0.2], strong: true }));
   s.dates.forEach((dt, day) => {
     // The first day, unless a month starts within the week after it, and the first of each month.
     if (dt.getUTCDate() !== 1 && (day !== 0 || dt.getUTCDate() > 24)) return;
-    const t = day * 24 + off, k = Math.floor(t / T), j = t % T;
+    const k = Math.floor((day * 24 + off) / T);
     const text = `${MONTHS[dt.getUTCMonth()]}${dt.getUTCMonth() === 0 || day === 0 ? ` ${dt.getUTCFullYear()}` : ""}`;
-    const p = tower
-      ? (() => { const r = shape.RB + shape.AMP + 0.1, th = (j / T) * 2 * Math.PI; return [r * Math.sin(th), (t / T) * shape.pitch - shape.H / 2 + shape.pitch / 2, -r * Math.cos(th)]; })()
-      : [-shape.W / 2 - 0.28, shape.BASE, -shape.D / 2 + ((k + 0.5) / K) * shape.D];
-    labels.push({ text, p });
+    labels.push({ text, p: [-LAND.W / 2 - 0.28, LAND.BASE, -LAND.D / 2 + ((k + 0.5) / K) * LAND.D] });
   });
   return {
-    sig: glSig(), shape, T, off, K, count: idx.length, labels,
+    sig: glSig(), T, off, K, count: idx.length, labels,
     pos: buf(new Float32Array(pos)), nor: buf(new Float32Array(nor)), col: buf(new Float32Array(col)), id: buf(new Float32Array(ids)),
     idx: buf(new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER),
   };
 }
-function glSig() { return `${LAB.dim}|${LAB.turn}|${LAB.color}|${isDark()}|${LAB.state?.dates.length}|${LAB.state?.st.key}`; }
+function glSig() { return `${LAB.turn}|${LAB.color}|${isDark()}|${LAB.state?.dates.length}|${LAB.state?.st.key}`; }
 // Hour i's place on the surface, a little outside it, for its pin.
 function glHourPoint(m, i) {
   const t = i + m.off, k = Math.floor(t / m.T), j = t % m.T, d = LAB.state.data;
   const v = isNaN(d.v[i]) ? 0 : Math.min(1, d.v[i] / d.vmax);
-  const p = m.shape.pos(k + 0.5, j + 0.5, v), o = m.shape.out(p), l = Math.hypot(...o) || 1;
-  return p.map((x, q) => x + (o[q] / l) * 0.06);
+  const p = landPos(k + 0.5, j + 0.5, v, m.K, m.T);
+  return [p[0], p[1] + 0.06, p[2]];
 }
 
 function glRequest() {
@@ -2815,8 +2569,8 @@ function glRequest() {
 
 function glMatrices(W, H) {
   const c = GL.cam;
-  const eye = [c.dist * Math.cos(c.pitch) * Math.sin(c.yaw), c.ty + c.dist * Math.sin(c.pitch), c.dist * Math.cos(c.pitch) * Math.cos(c.yaw)];
-  const mvp = mat4Mul(mat4Persp(0.62, W / H, 0.1, 50), mat4LookAt(eye, [0, c.ty, 0], [0, 1, 0]));
+  const eye = [c.dist * Math.cos(c.pitch) * Math.sin(c.yaw), c.dist * Math.sin(c.pitch), c.dist * Math.cos(c.pitch) * Math.cos(c.yaw)];
+  const mvp = mat4Mul(mat4Persp(0.62, W / H, 0.1, 50), mat4LookAt(eye, [0, 0, 0], [0, 1, 0]));
   const l = Math.hypot(eye[0] + 1.5, eye[1] + 3, eye[2]);
   return { mvp, eye, light: [(eye[0] + 1.5) / l, (eye[1] + 3) / l, eye[2] / l] };
 }
@@ -2846,26 +2600,13 @@ function glFrame(now) {
   const m = GL.mesh, cam = GL.cam;
   const dt = GL.last ? Math.min(0.1, (now - GL.last) / 1000) : 0;
   GL.last = now;
-  let moving = false;
   const playing = LAB.sound ? LAB.sound.pos : -1;
-  if (playing >= 0 && m.shape.follow) {
-    // Follow the playhead up the tower, turned so the current hour faces the camera.
-    const t = playing + m.off, th = (t / m.T) * 2 * Math.PI;
-    cam.tyGoal = (t / m.T) * m.shape.pitch - m.shape.H / 2;
-    let goal = Math.PI - th + 0.35;
-    goal += Math.round((cam.yaw - goal) / (2 * Math.PI)) * 2 * Math.PI;
-    cam.yaw += (goal - cam.yaw) * Math.min(1, dt * 3);
+  let moving = playing >= 0;
+  // Untouched, the landscape sways a little.
+  if (GL.auto && LAB.hover < 0) {
+    cam.yaw = cam.yaw0 + 0.35 * Math.sin(now / 5000);
     moving = true;
-  } else {
-    cam.tyGoal = 0;
-    if (playing >= 0) moving = true;
-    // Untouched, the tower turns and the landscape sways.
-    if (GL.auto && LAB.hover < 0) {
-      if (m.shape.follow) cam.yaw += dt * 0.18; else cam.yaw = cam.yaw0 + 0.35 * Math.sin(now / 5000);
-      moving = true;
-    }
   }
-  if (Math.abs(cam.tyGoal - cam.ty) > 1e-3) { cam.ty += (cam.tyGoal - cam.ty) * Math.min(1, dt * 3); moving = true; }
   const { mvp, light } = glMatrices(S, S);
   gl.viewport(0, 0, S * dpr, S * dpr);
   gl.enable(gl.DEPTH_TEST);
@@ -2873,34 +2614,25 @@ function glFrame(now) {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   glDraw(mvp, light, false);
   if (GL.pick) GL.pick.stale = true;
-  // Labels and pins on an overlay; on the tower they fade as they turn away.
+  // Labels and pins on an overlay.
   const ctx = GL.ov.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, S, S);
-  const eyeDir = [Math.sin(cam.yaw), Math.cos(cam.yaw)];
-  const facing = (p) => (m.shape.follow ? (p[0] * eyeDir[0] + p[2] * eyeDir[1]) / (Math.hypot(p[0], p[2]) || 1) : 1);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const lb of m.labels) {
     const q = glProject(mvp, lb.p, S);
     if (!q) continue;
-    const a = Math.min(1, Math.max(0, facing(lb.p) + (lb.strong ? 0.25 : -0.1)) * 1.2);
-    if (a <= 0.02) continue;
-    ctx.globalAlpha = a;
     ctx.font = `${lb.strong ? 600 : 500} ${lb.strong ? 11 : 10}px ${css("--font-mono")}`;
     ctx.fillStyle = css(lb.strong ? "--ink" : "--ink-muted");
     ctx.fillText(lb.text, q[0], q[1]);
   }
   if (playing < 0) {
     s.data.odd.map((o, k) => [o, k]).reverse().forEach(([o, k]) => {
-      const p = glHourPoint(m, o.i * 24 + o.peak), q = glProject(mvp, p, S);
-      const a = facing(p);
-      if (!q || a < -0.15) return;
-      ctx.globalAlpha = Math.min(1, 0.4 + a);
-      labPin(ctx, q[0], q[1], k + 1, LAB.pick === o.i);
+      const q = glProject(mvp, glHourPoint(m, o.i * 24 + o.peak), S);
+      if (q) labPin(ctx, q[0], q[1], k + 1, LAB.pick === o.i);
     });
   }
-  ctx.globalAlpha = 1;
   if (moving || GL.drag) glRequest();
 }
 
