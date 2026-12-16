@@ -10,6 +10,7 @@
 // Output:
 //   <out>/zh/<counter>.json    { id, all, d1, d2 }, each a map YYYYMMDD -> [h00..h23, total]
 //   <out>/zh/stations.json     [{ id, name, source, mode, lat, lon, dirs, last, days }], counters with data
+//   <out>/zh/eco-sites.json    [{ id, name, lat, lon, to }], the cycle and pedestrian sites, last fetched
 //
 // A car counting site (Zählstelle, "Z001") has one measuring point per direction, or one for a one-way
 // street; a day counts when every point has a count, measured or imputed by the city, for each hour.
@@ -80,8 +81,40 @@ async function cars(tally, meta) {
 }
 
 // ---------- cycles and pedestrians ----------
-async function eco(tally, meta) {
-  const sites = new Map((await fetchJson(ECO_SITES)).features.map((f) => [String(f.properties.id1), f]));
+// The sites' names, places and directions. The city's geodata servers sometimes refuse connections
+// from cloud machines for days on end, so the list is kept in <out>/zh/eco-sites.json and that copy is
+// used when the fetch fails; without one, the last station list stands in.
+async function ecoSites(previous) {
+  const file = path.join(OUT, "zh", "eco-sites.json");
+  try {
+    const place = (s) => (s && !/^-+$/.test(s.trim()) ? s.trim() : null);
+    const sites = (await fetchJson(ECO_SITES, { tries: 2 })).features.map((f) => ({
+      id: String(f.properties.id1), name: f.properties.bezeichnung?.trim() || null,
+      lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
+      to: [place(f.properties.richtung_in), place(f.properties.richtung_out)],
+    }));
+    await writeFile(file, JSON.stringify(sites));
+    return new Map(sites.map((s) => [s.id, s]));
+  } catch (e) {
+    const cached = await readJson(file);
+    if (cached) {
+      console.log(`  site list: ${e.message}, using the stored copy`);
+      return new Map(cached.map((s) => [s.id, s]));
+    }
+    console.log(`  site list: ${e.message}, using names and places from the last station list`);
+    const sites = new Map();
+    for (const s of previous.values()) {
+      const site = s.id.match(/^(.+)-(bike|pedestrian)$/)?.[1];
+      if (!site || sites.has(site)) continue;
+      const to = (s.dirs ?? [null, null]).map((d) => (d?.startsWith("Towards ") ? d.slice(8) : null));
+      sites.set(site, { id: site, name: s.name, lat: s.lat, lon: s.lon, to });
+    }
+    return sites;
+  }
+}
+
+async function eco(tally, meta, previous) {
+  const sites = await ecoSites(previous);
   for (const year of YEARS) {
     let local, seen;
     await readCsv(ECO_CSV(year), () => (local = new HourTally(), seen = new Set(), (r) => {
@@ -95,12 +128,11 @@ async function eco(tally, meta) {
         local.add(id, "in", k, h, r[`${col}_IN`] === "" ? null : Number(r[`${col}_IN`]));
         local.add(id, "out", k, h, r[`${col}_OUT`] === "" ? null : Number(r[`${col}_OUT`]));
         if (!meta.has(id)) {
-          const f = sites.get(r.FK_STANDORT);
-          const pos = f ? { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] } : lv95ToWgs84(Number(r.OST), Number(r.NORD));
-          const place = (s) => (s && !/^-+$/.test(s.trim()) ? s.trim() : null);
+          const site = sites.get(r.FK_STANDORT);
+          const pos = site ? { lat: site.lat, lon: site.lon } : lv95ToWgs84(Number(r.OST), Number(r.NORD));
           meta.set(id, {
-            id, name: f?.properties.bezeichnung?.trim() ?? `Counter ${r.FK_STANDORT}`, mode, source: "Tiefbauamt", ...pos,
-            to: [place(f?.properties.richtung_in), place(f?.properties.richtung_out)],
+            id, name: site?.name ?? `Counter ${r.FK_STANDORT}`, mode, source: "Tiefbauamt", ...pos,
+            to: site?.to ?? [null, null],
           });
         }
       }
@@ -134,7 +166,7 @@ async function main() {
   const meta = new Map();
   let failed = 0;
   for (const [name, part] of [["cars", cars], ["cycles and pedestrians", eco]]) {
-    try { await part(tally, meta); }
+    try { await part(tally, meta, previous); }
     catch (e) { console.error(`Zürich ${name}: ${e.message}`); failed++; }
   }
 
